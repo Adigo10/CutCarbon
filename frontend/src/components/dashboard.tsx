@@ -1,4 +1,5 @@
 import type { ChartConfiguration } from 'chart.js'
+import './dashboard.css'
 import {
   EMISSION_CATEGORIES,
   QUICK_ACTIONS,
@@ -98,6 +99,7 @@ export function DashboardView({
 
   const sortedScenarios = sortScenariosByTotal(scenarios)
   const selectedCategories = selectedScenarioCategoryRows(selectedScenario)
+  const categoryTotal = selectedCategories.reduce((sum, row) => sum + row.value, 0)
   const selectedScopes = selectedScenarioScopeRows(selectedScenario)
   const scope2Caption = scope2DualCaption(selectedScenario)
   const selectedOpportunities = selectedScenarioOpportunityRows(selectedScenario)
@@ -243,9 +245,11 @@ export function DashboardView({
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: {
-              position: 'right',
-              labels: { color: '#647268', boxWidth: 10, padding: 14 },
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (item) => formatTons(item.parsed, 3),
+              },
             },
           },
         },
@@ -405,12 +409,12 @@ export function DashboardView({
           <span className="eyebrow">Active event plan</span>
           <h2>{selectedScenario.name}</h2>
           <p>
-            {selectedScenario.location} · {labelize(selectedScenario.event_type)} · {selectedScenario.attendees} attendees · hotspot: {hotspot.label}
+            {selectedScenario.location} · {labelize(selectedScenario.event_type)} · {selectedScenario.attendees} attendees
           </p>
           <div className="active-plan-ledger">
             <div>
-              <span>Total footprint</span>
-              <strong>{formatTons(selectedScenario.emissions.total_tco2e, 3)}</strong>
+              <span>Largest source</span>
+              <strong>{categoryTotal ? `${hotspot.label} · ${formatNumber(100 * hotspot.value / categoryTotal, 1)}%` : 'No emissions'}</strong>
             </div>
             <div>
               <span>Portfolio rank</span>
@@ -440,17 +444,22 @@ export function DashboardView({
 
         <div className="scenario-queue">
           <div className="scenario-picker-head">
-            <span className="eyebrow">Scenario queue</span>
+            <span className="eyebrow">Lowest emissions first</span>
             <span>{sortedScenarios.length} saved</span>
           </div>
-          <div className="scenario-chip-row" role="list" aria-label="Scenario list">
-            {sortedScenarios.map((scenario) => (
+          <div className="scenario-chip-row" role="group" aria-label="Select a scenario">
+            {sortedScenarios.map((scenario, index) => (
               <button
                 key={scenario.scenario_id}
+                aria-pressed={scenario.scenario_id === selectedScenario.scenario_id}
+                title={scenario.name}
                 className={scenario.scenario_id === selectedScenario.scenario_id ? 'scenario-chip is-active' : 'scenario-chip'}
                 onClick={() => onSelectScenario(scenario)}
                 type="button"
               >
+                <span className="scenario-position" aria-hidden="true">
+                  {scenario.scenario_id === selectedScenario.scenario_id ? '✓' : index + 1}
+                </span>
                 <span>{scenario.name}</span>
                 <small>{formatTons(scenario.emissions.total_tco2e)}</small>
               </button>
@@ -462,7 +471,7 @@ export function DashboardView({
       <div className="metric-grid metric-ledger">
         <MetricCard
           eyebrow="Current total"
-          value={formatTons(selectedScenario.emissions.total_tco2e)}
+          value={formatTons(selectedScenario.emissions.total_tco2e, 3)}
           detail="Absolute event footprint"
         />
         <MetricCard
@@ -517,7 +526,18 @@ export function DashboardView({
               <h3>Category breakdown</h3>
             </div>
           </div>
-          <ChartSurface config={mixConfig} empty="No category data for this scenario." height={260} />
+          <ChartSurface config={mixConfig} empty="No category data for this scenario." height={170} />
+          {mixConfig && (
+            <ul className="category-shares">
+              {selectedCategories.map((row) => (
+                <li key={row.key}>
+                  <span style={{ backgroundColor: row.color }} />
+                  {row.label}
+                  <strong>{formatNumber(100 * row.value / categoryTotal, 1)}%</strong>
+                </li>
+              ))}
+            </ul>
+          )}
         </Panel>
 
         <Panel>

@@ -52,7 +52,16 @@ import type {
 } from './types'
 
 function App() {
-  const [activeTab, setActiveTab] = useState<TabId>('dashboard')
+  const [activeTab, setActiveTab] = useState<TabId>(() => tabFromHash())
+
+  useEffect(() => {
+    function followNavigation() {
+      setActiveTab(tabFromHash())
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', followNavigation)
+    return () => window.removeEventListener('hashchange', followNavigation)
+  }, [])
   const [authMode, setAuthMode] = useState<AuthMode>('login')
   const [authEmail, setAuthEmail] = useState('')
   const [authPassword, setAuthPassword] = useState('')
@@ -362,6 +371,7 @@ function App() {
   }
 
   function handleOpenTab(tab: TabId) {
+    window.location.hash = tab
     startTransition(() => setActiveTab(tab))
   }
 
@@ -937,10 +947,15 @@ function App() {
             </div>
           </div>
 
+          <select className="mobile-navigation" aria-label="Open workspace section"
+            value={activeTab} onChange={(event) => handleOpenTab(event.target.value as TabId)}>
+            {NAV_ITEMS.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+          </select>
           <nav className="workspace-tabs" aria-label="Primary navigation">
             {NAV_ITEMS.map((item) => (
               <button
                 key={item.id}
+                aria-current={item.id === activeTab ? 'page' : undefined}
                 className={item.id === activeTab ? 'workspace-tab is-active' : 'workspace-tab'}
                 onClick={() => handleOpenTab(item.id)}
                 type="button"
@@ -977,7 +992,8 @@ function App() {
             <div className="workspace-context">
               <span>Active scenario</span>
               <strong>{selectedScenario ? selectedScenario.name : 'No scenario selected'}</strong>
-              <small>{selectedScenario ? formatTons(selectedScenario.emissions.total_tco2e, 3) : 'Create a scenario to start analytics'}</small>
+              {selectedScenario ? <small>{formatTons(selectedScenario.emissions.total_tco2e, 3)}</small> :
+                activeTab !== 'scenarios' && <Button tone="soft" onClick={() => handleOpenTab('scenarios')}>Create a scenario</Button>}
             </div>
           </section>
 
@@ -990,3 +1006,7 @@ function App() {
 }
 
 export default App
+
+function tabFromHash(): TabId {
+  return NAV_ITEMS.find(item => item.id === window.location.hash.slice(1))?.id ?? 'dashboard'
+}

@@ -1,0 +1,40 @@
+.scenario-queue .scenario-chip {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.scenario-chip .scenario-position {
+  min-width: 1.5rem;
+  padding: 0.2rem;
+  border-radius: 1rem;
+  background: var(--stroke);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.scenario-chip.is-active .scenario-position {
+  color: white;
+  background: #146f48;
+}
+
+.category-shares {
+  display: grid;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.category-shares li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.55rem;
+  align-items: center;
+  border-top: 1px solid var(--stroke);
+  padding: 0.4rem 0;
+}
+
+.category-shares li span {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+}

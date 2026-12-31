@@ -8,6 +8,10 @@
     linear-gradient(180deg, #ffffff 0, #f7f9fb 17rem, var(--bg) 100%);
 }
 
+.mobile-navigation {
+  display: none;
+}
+
 .workspace-topbar {
   position: sticky;
   top: 0;
@@ -118,9 +122,9 @@
 }
 
 .workspace-tab.is-active {
-  border-color: var(--stroke-strong);
-  background: var(--surface);
-  color: var(--text);
+  border-color: var(--accent-fresh-dark);
+  background: var(--accent-fresh-dark);
+  color: white;
   box-shadow: var(--shadow);
 }
 
@@ -1738,7 +1742,25 @@ tbody tr:last-child td {
 }
 
 @media (max-width: 760px) {
+  .workspace-tabs {
+    display: none;
+  }
+
+  .mobile-navigation {
+    display: block;
+    order: 3;
+    width: 100%;
+    min-height: 44px;
+    color: var(--accent-fresh-dark);
+    font-weight: 700;
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--stroke-strong);
+    border-radius: var(--radius);
+    padding: 0 0.75rem;
+  }
+
   .workspace-topbar {
+    position: static;
     grid-template-columns: 1fr;
     align-items: stretch;
   }

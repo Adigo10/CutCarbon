@@ -1,4 +1,5 @@
 import { type Dispatch, type FormEvent, type SetStateAction, type ReactNode, useDeferredValue, useState } from 'react'
+import './auth.css'
 import {
   ACCOMMODATION_OPTIONS,
   APPLIES_LABELS,
@@ -101,14 +102,15 @@ export function AuthView({
   onForgotPassword,
 }: AuthViewProps) {
   const isLogin = mode === 'login'
+  const [showPassword, setShowPassword] = useState(false)
+  const [capsLock, setCapsLock] = useState(false)
   return (
-    <div className="auth-shell">
+    <div className="auth-shell auth-entry">
       <div className="auth-poster">
         <span className="eyebrow">CutCarbon Co-Pilot</span>
-        <h1>Transition the carbon workspace from rough estimates to operating reality.</h1>
+        <h1>Plan lower-carbon events.</h1>
         <p>
-          Model event scenarios, price reductions, audit factor freshness, and keep one live
-          workspace for sustainability, finance, and compliance.
+          Compare emissions, estimate costs, and see which changes make the biggest difference.
         </p>
         <div className="auth-poster-grid">
           <article>
@@ -141,14 +143,22 @@ export function AuthView({
           <button
             type="button"
             className={isLogin ? 'toggle-pill is-active' : 'toggle-pill'}
-            onClick={() => onModeChange('login')}
+            aria-pressed={isLogin}
+            onClick={() => {
+              setShowPassword(false)
+              onModeChange('login')
+            }}
           >
             Sign in
           </button>
           <button
             type="button"
             className={mode === 'register' ? 'toggle-pill is-active' : 'toggle-pill'}
-            onClick={() => onModeChange('register')}
+            aria-pressed={!isLogin}
+            onClick={() => {
+              setShowPassword(false)
+              onModeChange('register')
+            }}
           >
             Register
           </button>
@@ -172,24 +182,39 @@ export function AuthView({
               required
             />
           </label>
-          <label className="field">
-            <span>Password</span>
+          <div className="field">
+            <div className="auth-password-row">
+              <label htmlFor="auth-password">Password</label>
+              <button
+                type="button"
+                className="auth-link"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-controls="auth-password"
+              >
+                {showPassword ? 'Hide password' : 'Show password'}
+              </button>
+            </div>
             <input
+              id="auth-password"
               value={password}
+              onKeyDown={(event) => setCapsLock(event.getModifierState('CapsLock'))}
+              onKeyUp={(event) => setCapsLock(event.getModifierState('CapsLock'))}
+              onBlur={() => setCapsLock(false)}
               onChange={(event) => onPasswordChange(event.target.value)}
               placeholder="••••••••"
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               name="password"
               autoComplete={isLogin ? 'current-password' : 'new-password'}
               required
             />
-          </label>
+            {capsLock && <small role="status">Caps Lock is on</small>}
+          </div>
           {isLogin ? (
             <button type="button" className="auth-link" onClick={onForgotPassword}>
               Forgot password?
             </button>
           ) : null}
-          {error ? <p className="field-error">{error}</p> : null}
+          {error ? <p role="alert" className="field-error">{error}</p> : null}
           <Button tone="primary" busy={busy} type="submit">
             {isLogin ? 'Enter workspace' : 'Create account'}
           </Button>
